@@ -1,6 +1,0 @@
-tool: Pollinations image API
-model: flux
-size: 768x432
-note: local stable-diffusion-v1-5 download stalled at 0 bytes, so images were generated remotely
-
-g1_01.png	seed=172901	dashcam photo, Vietnamese residential street, morning, one parked city bus at the curb, a small child stepping out from behind the bus, natural proportions, documentary, photorealistic
