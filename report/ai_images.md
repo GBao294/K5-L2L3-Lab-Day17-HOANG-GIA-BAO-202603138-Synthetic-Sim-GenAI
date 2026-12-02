@@ -1,7 +1,18 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
+- Model / công cụ: `stable-diffusion-v1-5/stable-diffusion-v1-5` (chạy trên Google Colab T4 GPU, `torch.float16`, kích thước `768×432`, theo script trong `GUIDE.md`; tuân thủ giấy phép CreativeML OpenRAIL-M).
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - **G1 (`g1_00.png` – `g1_04.png`) · Trẻ em xuất hiện từ sau xe buýt đang đỗ:** `dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus`
+  - **G2 (`g2_00.png` – `g2_04.png`) · Đêm mưa, người băng qua đường:** `dashcam photo, Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections`
+  - **G3 (`g3_00.png` – `g3_04.png`) · Ngõ hẹp ban ngày, nhiều người và xe đỗ:** `dashcam photo, narrow Vietnamese alley, parked cars, people walking, daytime`
+  - **G4 (`g4_00.png` – `g4_04.png`) · Sương mù hoặc ngược sáng:** `dashcam photo, Vietnamese road in dense fog, bus and cars ahead, person on roadside`
+  - **G5 (`g5_00.png` – `g5_04.png`) · Giờ tan tầm đông đúc:** `dashcam photo, crowded Vietnamese city street at rush hour, buses, cars, pedestrians`
+- Số ảnh sinh ra: 25 (5 nhóm × 5 ảnh/nhóm). Số ảnh giữ lại: 25 (đủ 5 nhóm × 5 ảnh/nhóm trong `ai_images/`, tổng 138 box trong `ai_images/boxes.xml`: `person`: 49, `car`: 80, `bus`: 9; ghi chú khi rà nhãn có 2 ảnh không chứa đối tượng thuộc 3 lớp là `g2_01.png`, `g4_01.png` và một số ảnh mờ/biến dạng ở G2, G5 được phân tích bên dưới).
 - Lỗi thường gặp ở ảnh AI:
+  1. **Sót đối tượng theo prompt (concept omission):** Nhóm G2 yêu cầu người đi bộ băng qua đường đêm mưa nhưng cả 5 ảnh G2 đều không tạo được người đi bộ rõ ràng (chỉ tạo ánh đèn, mưa và mặt đường phản chiếu; riêng `g2_01.png` trống hoàn toàn cả xe lẫn người). Tương tự, `g4_01.png` ra ngã ba sương mù trống không có xe buýt hay người; `g1_02.png` chỉ có trẻ em và ô tô, thiếu xe buýt.
+  2. **Biến dạng hình học xe và người (warping / artifact):** Ở bối cảnh đông đúc G5, nhiều xe bị dính nhau hoặc lai thành xe 3 bánh / tuk-tuk dị dạng (`g5_04.png`); ở `g5_02.png`, xe buýt góc trên trái bị méo và lơ lửng, người đi bộ có bóng và thân mảnh bất thường. Ở G1, tay chân trẻ em hơi xoắn (`g1_02.png`) hoặc đầu to so với thân (`g1_00.png`); xe buýt kiểu minibus ở G1 và G4 (`g1_01.png`, `g4_02.png`, `g4_03.png`) có phần kính, gương, biển số bị loang.
+  3. **Sai góc nhìn camera trên xe (dashcam viewpoint drift):** Thay vì góc ngang tầm mắt (~1,6 m trên nắp ca-pô), `g4_00.png` và toàn bộ G5 (`g5_00.png`–`g5_04.png`) bị lệch lên góc cao giống camera trên cầu vượt nhìn xuống.
+  4. **Nhòe chuyển động và lóa sáng đêm mưa:** `g2_02.png` và `g2_03.png` bị nhòe vệt sáng neon nặng, khiến đường biên xe gần như hòa vào ánh đèn phản chiếu trên mặt đường.
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - **Hơn CARLA:** Bối cảnh đường phố Việt Nam tự nhiên và đa dạng hơn hẳn (ngõ hẹp, dây điện, bảng hiệu, nhiều xe máy ở G3 và G5), tránh được việc lặp lại một mẫu nhà/hàng rào Town03 và một mẫu xe buýt Mitsubishi Fuso Rosa như lô CARLA. Thể hiện tốt các điều kiện thời tiết/ánh sáng thực tế mà lô CARLA làm chưa tới như sương mù dày (G4), mặt đường phản chiếu đèn đêm mưa (G2), giao thông dày đặc giờ tan tầm (G5) và sự xuất hiện của trẻ em (G1). Tốc độ sinh ảnh nhanh, không cần dựng scene 3D.
+  - **Kém CARLA:** Không có ground truth tự động (mask instance/semantic, visibility, depth, 2D bbox); toàn bộ phải kiểm tra bằng mắt và gán tay vào `ai_images/boxes.xml`, rất tốn công ở cảnh đông như G5 (`g5_00`–`g5_04`) và dễ gặp trường hợp biên mờ hoặc xe biến dạng khó phân lớp. Không kiểm soát được chính xác vị trí, khoảng cách (10–12 m), góc xoay xe buýt, mức độ che khuất (visibility 0,3–0,6) hay giữ ổn định góc đặt camera dashcam 1,6 m. Tỷ lệ ảnh lỗi vật lý hoặc thiếu đối tượng theo prompt còn cao và không tạo được chuỗi frame liên tiếp nhất quán theo thời gian như bộ mô phỏng CARLA.
